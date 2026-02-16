@@ -1,0 +1,897 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weapon Showcase - 3D Models</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        .header {
+            text-align: center;
+            padding: 40px 20px;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            font-size: 64px;
+            font-weight: 900;
+            background: linear-gradient(45deg, #ff0000, #ff6b6b, #ffa500);
+            background-size: 200% 200%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            animation: gradientShift 3s ease infinite;
+            margin-bottom: 10px;
+        }
+
+        @keyframes gradientShift {
+            0%, 100% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+        }
+
+        .subtitle {
+            color: #888;
+            font-size: 18px;
+            letter-spacing: 2px;
+        }
+
+        .weapons-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 30px;
+            padding: 40px;
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        .weapon-card {
+            background: rgba(0, 0, 0, 0.6);
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 20px;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .weapon-card:hover {
+            transform: translateY(-10px);
+            border-color: #ff6b6b;
+            box-shadow: 0 20px 60px rgba(255, 107, 107, 0.3);
+        }
+
+        .weapon-canvas {
+            width: 100%;
+            height: 300px;
+            border-radius: 10px;
+            background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, rgba(0,0,0,0.3) 100%);
+            margin-bottom: 20px;
+            cursor: grab;
+        }
+
+        .weapon-canvas:active {
+            cursor: grabbing;
+        }
+
+        .weapon-info {
+            padding: 10px;
+        }
+
+        .weapon-name {
+            font-size: 28px;
+            font-weight: bold;
+            color: #ff6b6b;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .weapon-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .stat {
+            background: rgba(255, 255, 255, 0.05);
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: #888;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+        }
+
+        .stat-value {
+            font-size: 20px;
+            font-weight: bold;
+            color: #4facfe;
+        }
+
+        .weapon-description {
+            font-size: 14px;
+            color: #aaa;
+            line-height: 1.6;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .controls-info {
+            text-align: center;
+            padding: 30px;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(10px);
+            margin: 40px;
+            border-radius: 15px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .controls-info h3 {
+            color: #4facfe;
+            font-size: 24px;
+            margin-bottom: 15px;
+        }
+
+        .controls-info p {
+            color: #aaa;
+            font-size: 16px;
+            line-height: 1.8;
+        }
+
+        .back-button {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #ff0000 0%, #ff6b6b 100%);
+            color: #fff;
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            font-weight: 700;
+            border-radius: 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 10px 30px rgba(255, 0, 0, 0.3);
+            z-index: 1000;
+        }
+
+        .back-button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 40px rgba(255, 0, 0, 0.5);
+        }
+
+        .badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: #000;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #000;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 2000;
+            transition: opacity 0.5s;
+        }
+
+        .loading.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loader {
+            width: 60px;
+            height: 60px;
+            border: 5px solid rgba(255, 255, 255, 0.1);
+            border-top: 5px solid #ff0000;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="loading" id="loading">
+        <div class="loader"></div>
+    </div>
+
+    <div class="header">
+        <h1>WEAPON ARSENAL</h1>
+        <div class="subtitle">Interactive 3D Showcase</div>
+    </div>
+
+    <div class="controls-info">
+        <h3>🎮 Controls</h3>
+        <p>
+            <strong>Click and Drag</strong> on any weapon to rotate it<br>
+            <strong>Scroll</strong> to zoom in/out<br>
+            Hover over cards to see them highlight
+        </p>
+    </div>
+
+    <div class="weapons-grid" id="weaponsGrid"></div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script>
+        const weapons = [
+            {
+                name: "ASSAULT RIFLE",
+                damage: 34,
+                fireRate: "150 RPM",
+                ammo: "30/90",
+                type: "Automatic",
+                description: "Balanced all-purpose combat rifle. Reliable medium-range performance with good accuracy and fire rate. Standard issue for frontline combat."
+            },
+            {
+                name: "SHOTGUN",
+                damage: "25x8",
+                fireRate: "75 RPM",
+                ammo: "8/32",
+                type: "Pump Action",
+                description: "Devastating close-quarters weapon. Fires 8 pellets per shot for maximum stopping power. Pump action mechanism provides reliability in harsh conditions."
+            },
+            {
+                name: "SNIPER RIFLE",
+                damage: 100,
+                fireRate: "50 RPM",
+                ammo: "5/20",
+                type: "Bolt Action",
+                description: "Precision long-range elimination tool. Equipped with high-power scope for extreme accuracy. One-shot capability at any range. Includes deployable bipod."
+            },
+            {
+                name: "SMG",
+                damage: 20,
+                fireRate: "750 RPM",
+                ammo: "40/120",
+                type: "Automatic",
+                description: "Compact rapid-fire submachine gun. Excellent for close to medium range engagements. High rate of fire compensates for lower damage per shot."
+            },
+            {
+                name: "PISTOL",
+                damage: 40,
+                fireRate: "200 RPM",
+                ammo: "12/60",
+                type: "Semi-Auto",
+                description: "Reliable sidearm for backup situations. Good accuracy and moderate damage. Perfect as a secondary weapon when your primary runs dry."
+            }
+        ];
+
+        class WeaponViewer {
+            constructor(container, weaponIndex) {
+                this.container = container;
+                this.weaponIndex = weaponIndex;
+                this.isDragging = false;
+                this.previousMousePosition = { x: 0, y: 0 };
+                this.rotation = { x: 0, y: 0 };
+                
+                this.init();
+            }
+
+            init() {
+                // Scene
+                this.scene = new THREE.Scene();
+                this.scene.background = new THREE.Color(0x0a0a0a);
+                
+                // Camera
+                this.camera = new THREE.PerspectiveCamera(
+                    50,
+                    this.container.clientWidth / this.container.clientHeight,
+                    0.1,
+                    1000
+                );
+                this.camera.position.set(0, 0, 2);
+                
+                // Renderer
+                this.renderer = new THREE.WebGLRenderer({ 
+                    canvas: this.container, 
+                    antialias: true,
+                    alpha: true
+                });
+                this.renderer.setSize(this.container.clientWidth, this.container.clientHeight);
+                this.renderer.shadowMap.enabled = true;
+                
+                // Lights
+                const ambientLight = new THREE.AmbientLight(0xffffff, 0.5);
+                this.scene.add(ambientLight);
+                
+                const keyLight = new THREE.DirectionalLight(0xffffff, 1);
+                keyLight.position.set(2, 2, 2);
+                keyLight.castShadow = true;
+                this.scene.add(keyLight);
+                
+                const fillLight = new THREE.DirectionalLight(0x4facfe, 0.5);
+                fillLight.position.set(-2, 1, -1);
+                this.scene.add(fillLight);
+                
+                const backLight = new THREE.DirectionalLight(0xff6b6b, 0.3);
+                backLight.position.set(0, 1, -2);
+                this.scene.add(backLight);
+                
+                // Create weapon
+                this.weaponGroup = new THREE.Group();
+                this.createWeapon(this.weaponIndex);
+                this.scene.add(this.weaponGroup);
+                
+                // Add platform
+                const platformGeo = new THREE.CylinderGeometry(0.5, 0.5, 0.02, 32);
+                const platformMat = new THREE.MeshStandardMaterial({ 
+                    color: 0x333333,
+                    metalness: 0.8,
+                    roughness: 0.2
+                });
+                const platform = new THREE.Mesh(platformGeo, platformMat);
+                platform.position.y = -0.3;
+                platform.receiveShadow = true;
+                this.scene.add(platform);
+                
+                // Mouse controls
+                this.container.addEventListener('mousedown', (e) => this.onMouseDown(e));
+                this.container.addEventListener('mousemove', (e) => this.onMouseMove(e));
+                this.container.addEventListener('mouseup', () => this.onMouseUp());
+                this.container.addEventListener('mouseleave', () => this.onMouseUp());
+                this.container.addEventListener('wheel', (e) => this.onWheel(e));
+                
+                // Touch controls
+                this.container.addEventListener('touchstart', (e) => this.onTouchStart(e));
+                this.container.addEventListener('touchmove', (e) => this.onTouchMove(e));
+                this.container.addEventListener('touchend', () => this.onMouseUp());
+                
+                // Auto-rotate
+                this.autoRotate = true;
+                
+                this.animate();
+            }
+
+            createWeapon(weaponIndex) {
+                if (weaponIndex === 0) { // Assault Rifle
+                    const bodyGeo = new THREE.BoxGeometry(0.12, 0.18, 0.7);
+                    const bodyMat = new THREE.MeshStandardMaterial({ 
+                        color: 0x2a2a2a,
+                        metalness: 0.8,
+                        roughness: 0.3
+                    });
+                    const body = new THREE.Mesh(bodyGeo, bodyMat);
+                    body.position.set(0, 0, 0);
+                    body.castShadow = true;
+                    this.weaponGroup.add(body);
+                    
+                    const upperGeo = new THREE.BoxGeometry(0.1, 0.06, 0.5);
+                    const upper = new THREE.Mesh(upperGeo, bodyMat);
+                    upper.position.set(0, 0.12, 0.1);
+                    upper.castShadow = true;
+                    this.weaponGroup.add(upper);
+                    
+                    const barrelGeo = new THREE.CylinderGeometry(0.025, 0.025, 0.5, 16);
+                    const barrelMat = new THREE.MeshStandardMaterial({ 
+                        color: 0x1a1a1a,
+                        metalness: 0.95,
+                        roughness: 0.1
+                    });
+                    const barrel = new THREE.Mesh(barrelGeo, barrelMat);
+                    barrel.rotation.x = Math.PI / 2;
+                    barrel.position.set(0, 0.04, -0.45);
+                    barrel.castShadow = true;
+                    this.weaponGroup.add(barrel);
+                    
+                    const magGeo = new THREE.BoxGeometry(0.08, 0.18, 0.1);
+                    const magMat = new THREE.MeshStandardMaterial({ 
+                        color: 0x1a1a1a,
+                        metalness: 0.6,
+                        roughness: 0.5
+                    });
+                    const mag = new THREE.Mesh(magGeo, magMat);
+                    mag.position.set(0, -0.15, 0.15);
+                    mag.castShadow = true;
+                    this.weaponGroup.add(mag);
+                    
+                    const sightGeo = new THREE.BoxGeometry(0.02, 0.05, 0.02);
+                    const sightMat = new THREE.MeshStandardMaterial({ 
+                        color: 0xff3333,
+                        emissive: 0xff0000,
+                        emissiveIntensity: 0.5
+                    });
+                    const sight = new THREE.Mesh(sightGeo, sightMat);
+                    sight.position.set(0, 0.1, -0.35);
+                    this.weaponGroup.add(sight);
+                    
+                    const stockGeo = new THREE.BoxGeometry(0.08, 0.12, 0.25);
+                    const stockMat = new THREE.MeshStandardMaterial({ 
+                        color: 0x3a3a3a,
+                        metalness: 0.3,
+                        roughness: 0.7
+                    });
+                    const stock = new THREE.Mesh(stockGeo, stockMat);
+                    stock.position.set(0, 0, 0.5);
+                    stock.castShadow = true;
+                    this.weaponGroup.add(stock);
+                    
+                    const gripGeo = new THREE.BoxGeometry(0.06, 0.12, 0.08);
+                    const grip = new THREE.Mesh(gripGeo, stockMat);
+                    grip.position.set(0, -0.1, 0.4);
+                    grip.rotation.x = -0.3;
+                    grip.castShadow = true;
+                    this.weaponGroup.add(grip);
+                    
+                    const railGeo = new THREE.BoxGeometry(0.04, 0.01, 0.4);
+                    const rail = new THREE.Mesh(railGeo, barrelMat);
+                    rail.position.set(0, 0.15, -0.05);
+                    this.weaponGroup.add(rail);
+                    
+                } else if (weaponIndex === 1) { // Shotgun
+                    const bodyGeo = new THREE.BoxGeometry(0.14, 0.2, 0.8);
+                    const woodMat = new THREE.MeshStandardMaterial({ 
+                        color: 0x8b4513,
+                        metalness: 0.2,
+                        roughness: 0.8
+                    });
+                    const body = new THREE.Mesh(bodyGeo, woodMat);
+                    body.position.set(0, 0, 0.05);
+                    body.castShadow = true;
+                    this.weaponGroup.add(body);
+                    
+                    const barrelGeo = new THREE.CylinderGeometry(0.045, 0.045, 0.6, 16);
+                    const barrelMat = new THREE.MeshStandardMaterial({ 
+                        color: 0x1a1a1a,
+                        metalness: 0.95,
+                        roughness: 0.1
+                    });
+                    const barrel1 = new THREE.Mesh(barrelGeo, barrelMat);
+                    barrel1.rotation.x = Math.PI / 2;
+                    barrel1.position.set(-0.035, 0.06, -0.5);
+                    barrel1.castShadow = true;
+                    this.weaponGroup.add(barrel1);
+                    
+                    const barrel2 = new THREE.Mesh(barrelGeo, barrelMat);
+                    barrel2.rotation.x = Math.PI / 2;
+                    barrel2.position.set(0.035, 0.06, -0.5);
+                    barrel2.castShadow = true;
+                    this.weaponGroup.add(barrel2);
+                    
+                    const pumpGeo = new THREE.BoxGeometry(0.1, 0.08, 0.18);
+                    const pump = new THREE.Mesh(pumpGeo, woodMat);
+                    pump.position.set(0, -0.06, -0.2);
+                    pump.castShadow = true;
+                    this.weaponGroup.add(pump);
+                    
+                    const sightGeo = new THREE.BoxGeometry(0.02, 0.04, 0.02);
+                    const sight = new THREE.Mesh(sightGeo, barrelMat);
+                    sight.position.set(0, 0.12, -0.75);
+                    this.weaponGroup.add(sight);
+                    
+                    const stockGeo = new THREE.BoxGeometry(0.12, 0.18, 0.3);
+                    const stock = new THREE.Mesh(stockGeo, woodMat);
+                    stock.position.set(0, 0.02, 0.55);
+                    stock.castShadow = true;
+                    this.weaponGroup.add(stock);
+                    
+                } else if (weaponIndex === 2) { // Sniper Rifle
+                    const bodyGeo = new THREE.BoxGeometry(0.1, 0.14, 1.1);
+                    const bodyMat = new THREE.MeshStandardMaterial({ 
+                        color: 0x2a2a2a,
+                        metalness: 0.85,
+                        roughness: 0.2
+                    });
+                    const body = new THREE.Mesh(bodyGeo, bodyMat);
+                    body.position.set(0, 0, 0.1);
+                    body.castShadow = true;
+                    this.weaponGroup.add(body);
+                    
+                    const barrelGeo = new THREE.CylinderGeometry(0.03, 0.03, 0.8, 20);
+                    const barrelMat = new THREE.MeshStandardMaterial({ 
+                        color: 0x0a0a0a,
+                        metalness: 0.98,
+                        roughness: 0.05
+                    });
+                    const barrel = new THREE.Mesh(barrelGeo, barrelMat);
+                    barrel.rotation.x = Math.PI / 2;
+                    barrel.position.set(0, 0.04, -0.65);
+                    barrel.castShadow = true;
+                    this.weaponGroup.add(barrel);
+                    
+                    const scopeBodyGeo = new THREE.CylinderGeometry(0.05, 0.05, 0.35, 20);
+                    const scopeMat = new THREE.MeshStandardMaterial({ 
+                        color: 0x1a1a1a,
+                        metalness: 0.9,
+                        roughness: 0.15
+                    });
+                    const scopeBody = new THREE.Mesh(scopeBodyGeo, scopeMat);
+                    scopeBody.rotation.z = Math.PI / 2;
+                    scopeBody.position.set(0, 0.15, 0.15);
+                    scopeBody.castShadow = true;
+                    this.weaponGroup.add(scopeBody);
+                    
+                    const lensGeo = new THREE.CylinderGeometry(0.04, 0.04, 0.02, 20);
+                    const lensMat = new THREE.MeshStandardMaterial({ 
+                        color: 0x4444ff,
+                        metalness: 0.95,
+                        roughness: 0.05,
+                        emissive: 0x0000ff,
+                        emissiveIntensity: 0.3
+                    });
+                    const lens1 = new THREE.Mesh(lensGeo, lensMat);
+                    lens1.rotation.z = Math.PI / 2;
+                    lens1.position.set(0.175, 0.15, 0.15);
+                    this.weaponGroup.add(lens1);
+                    
+                    const lens2 = new THREE.Mesh(lensGeo, lensMat);
+                    lens2.rotation.z = Math.PI / 2;
+                    lens2.position.set(-0.175, 0.15, 0.15);
+                    this.weaponGroup.add(lens2);
+                    
+                    const mountGeo = new THREE.BoxGeometry(0.02, 0.04, 0.04);
+                    const mount1 = new THREE.Mesh(mountGeo, scopeMat);
+                    mount1.position.set(0, 0.11, 0.3);
+                    this.weaponGroup.add(mount1);
+                    
+                    const mount2 = new THREE.Mesh(mountGeo, scopeMat);
+                    mount2.position.set(0, 0.11, 0);
+                    this.weaponGroup.add(mount2);
+                    
+                    const bipodLegGeo = new THREE.CylinderGeometry(0.008, 0.008, 0.15, 8);
+                    const bipodMat = new THREE.MeshStandardMaterial({ 
+                        color: 0x333333,
+                        metalness: 0.7,
+                        roughness: 0.3
+                    });
+                    const bipodLeg1 = new THREE.Mesh(bipodLegGeo, bipodMat);
+                    bipodLeg1.position.set(-0.06, -0.12, -0.25);
+                    bipodLeg1.rotation.z = 0.3;
+                    bipodLeg1.castShadow = true;
+                    this.weaponGroup.add(bipodLeg1);
+                    
+                    const bipodLeg2 = new THREE.Mesh(bipodLegGeo, bipodMat);
+                    bipodLeg2.position.set(0.06, -0.12, -0.25);
+                    bipodLeg2.rotation.z = -0.3;
+                    bipodLeg2.castShadow = true;
+                    this.weaponGroup.add(bipodLeg2);
+                    
+                    const magGeo = new THREE.BoxGeometry(0.06, 0.12, 0.08);
+                    const mag = new THREE.Mesh(magGeo, bodyMat);
+                    mag.position.set(0, -0.12, 0.25);
+                    mag.castShadow = true;
+                    this.weaponGroup.add(mag);
+                    
+                    const stockGeo = new THREE.BoxGeometry(0.08, 0.12, 0.35);
+                    const stockMat = new THREE.MeshStandardMaterial({ 
+                        color: 0x3a3a3a,
+                        metalness: 0.4,
+                        roughness: 0.6
+                    });
+                    const stock = new THREE.Mesh(stockGeo, stockMat);
+                    stock.position.set(0, 0, 0.7);
+                    stock.castShadow = true;
+                    this.weaponGroup.add(stock);
+                    
+                    const cheekGeo = new THREE.BoxGeometry(0.09, 0.04, 0.15);
+                    const cheek = new THREE.Mesh(cheekGeo, stockMat);
+                    cheek.position.set(0, 0.08, 0.65);
+                    this.weaponGroup.add(cheek);
+                    
+                } else if (weaponIndex === 3) { // SMG
+                    const bodyGeo = new THREE.BoxGeometry(0.1, 0.14, 0.45);
+                    const bodyMat = new THREE.MeshStandardMaterial({ 
+                        color: 0x2a2a2a,
+                        metalness: 0.85,
+                        roughness: 0.25
+                    });
+                    const body = new THREE.Mesh(bodyGeo, bodyMat);
+                    body.position.set(0, 0, 0.13);
+                    body.castShadow = true;
+                    this.weaponGroup.add(body);
+                    
+                    const barrelGeo = new THREE.CylinderGeometry(0.02, 0.02, 0.35, 16);
+                    const barrelMat = new THREE.MeshStandardMaterial({ 
+                        color: 0x1a1a1a,
+                        metalness: 0.95,
+                        roughness: 0.1
+                    });
+                    const barrel = new THREE.Mesh(barrelGeo, barrelMat);
+                    barrel.rotation.x = Math.PI / 2;
+                    barrel.position.set(0, 0.03, -0.2);
+                    barrel.castShadow = true;
+                    this.weaponGroup.add(barrel);
+                    
+                    const magGeo = new THREE.BoxGeometry(0.06, 0.25, 0.08);
+                    const magMat = new THREE.MeshStandardMaterial({ 
+                        color: 0x1a1a1a,
+                        metalness: 0.7,
+                        roughness: 0.4
+                    });
+                    const mag = new THREE.Mesh(magGeo, magMat);
+                    mag.position.set(0, -0.18, 0.17);
+                    mag.castShadow = true;
+                    this.weaponGroup.add(mag);
+                    
+                    const foregrip = new THREE.BoxGeometry(0.05, 0.1, 0.05);
+                    const foregrip1 = new THREE.Mesh(foregrip, bodyMat);
+                    foregrip1.position.set(0, -0.08, 0);
+                    foregrip1.castShadow = true;
+                    this.weaponGroup.add(foregrip1);
+                    
+                    const stockGeo = new THREE.BoxGeometry(0.06, 0.08, 0.2);
+                    const stockMat = new THREE.MeshStandardMaterial({ 
+                        color: 0x3a3a3a,
+                        metalness: 0.5,
+                        roughness: 0.5
+                    });
+                    const stock = new THREE.Mesh(stockGeo, stockMat);
+                    stock.position.set(0, 0, 0.45);
+                    stock.castShadow = true;
+                    this.weaponGroup.add(stock);
+                    
+                    const sightGeo = new THREE.BoxGeometry(0.015, 0.04, 0.015);
+                    const sightMat = new THREE.MeshStandardMaterial({ 
+                        color: 0xffffff,
+                        emissive: 0xffff00,
+                        emissiveIntensity: 0.5
+                    });
+                    const frontSight = new THREE.Mesh(sightGeo, sightMat);
+                    frontSight.position.set(0, 0.09, -0.3);
+                    this.weaponGroup.add(frontSight);
+                    
+                    const rearSight = new THREE.Mesh(sightGeo, sightMat);
+                    rearSight.position.set(0, 0.09, 0.3);
+                    this.weaponGroup.add(rearSight);
+                    
+                    const muzzleGeo = new THREE.CylinderGeometry(0.03, 0.025, 0.06, 8);
+                    const muzzle = new THREE.Mesh(muzzleGeo, barrelMat);
+                    muzzle.rotation.x = Math.PI / 2;
+                    muzzle.position.set(0, 0.03, -0.4);
+                    this.weaponGroup.add(muzzle);
+                    
+                } else if (weaponIndex === 4) { // Pistol
+                    const slideGeo = new THREE.BoxGeometry(0.09, 0.14, 0.28);
+                    const slideMat = new THREE.MeshStandardMaterial({ 
+                        color: 0x2a2a2a,
+                        metalness: 0.9,
+                        roughness: 0.2
+                    });
+                    const slide = new THREE.Mesh(slideGeo, slideMat);
+                    slide.position.set(0, 0.01, 0.01);
+                    slide.castShadow = true;
+                    this.weaponGroup.add(slide);
+                    
+                    const barrelGeo = new THREE.CylinderGeometry(0.018, 0.018, 0.18, 16);
+                    const barrelMat = new THREE.MeshStandardMaterial({ 
+                        color: 0x1a1a1a,
+                        metalness: 0.95,
+                        roughness: 0.1
+                    });
+                    const barrel = new THREE.Mesh(barrelGeo, barrelMat);
+                    barrel.rotation.x = Math.PI / 2;
+                    barrel.position.set(0, 0.04, -0.2);
+                    barrel.castShadow = true;
+                    this.weaponGroup.add(barrel);
+                    
+                    const frameGeo = new THREE.BoxGeometry(0.08, 0.12, 0.18);
+                    const frameMat = new THREE.MeshStandardMaterial({ 
+                        color: 0x1a1a1a,
+                        metalness: 0.6,
+                        roughness: 0.5
+                    });
+                    const frame = new THREE.Mesh(frameGeo, frameMat);
+                    frame.position.set(0, -0.06, 0.06);
+                    frame.castShadow = true;
+                    this.weaponGroup.add(frame);
+                    
+                    const gripGeo = new THREE.BoxGeometry(0.06, 0.12, 0.04);
+                    const gripMat = new THREE.MeshStandardMaterial({ 
+                        color: 0x3a3a3a,
+                        metalness: 0.2,
+                        roughness: 0.8
+                    });
+                    const grip = new THREE.Mesh(gripGeo, gripMat);
+                    grip.position.set(0, -0.1, 0.17);
+                    grip.castShadow = true;
+                    this.weaponGroup.add(grip);
+                    
+                    const magGeo = new THREE.BoxGeometry(0.05, 0.1, 0.03);
+                    const mag = new THREE.Mesh(magGeo, slideMat);
+                    mag.position.set(0, -0.14, 0.17);
+                    mag.castShadow = true;
+                    this.weaponGroup.add(mag);
+                    
+                    const sightGeo = new THREE.BoxGeometry(0.015, 0.03, 0.015);
+                    const sightMat = new THREE.MeshStandardMaterial({ 
+                        color: 0x00ff00,
+                        emissive: 0x00ff00,
+                        emissiveIntensity: 0.7
+                    });
+                    const frontSight = new THREE.Mesh(sightGeo, sightMat);
+                    frontSight.position.set(0, 0.09, -0.27);
+                    this.weaponGroup.add(frontSight);
+                    
+                    const rearSightGeo = new THREE.BoxGeometry(0.02, 0.025, 0.04);
+                    const rearSight = new THREE.Mesh(rearSightGeo, slideMat);
+                    rearSight.position.set(0, 0.09, 0.1);
+                    this.weaponGroup.add(rearSight);
+                    
+                    const guardGeo = new THREE.TorusGeometry(0.025, 0.005, 8, 16, Math.PI);
+                    const guard = new THREE.Mesh(guardGeo, slideMat);
+                    guard.rotation.x = Math.PI / 2;
+                    guard.position.set(0, -0.06, 0.15);
+                    this.weaponGroup.add(guard);
+                }
+                
+                // Initial rotation
+                this.weaponGroup.rotation.y = Math.PI / 4;
+                this.weaponGroup.rotation.x = -0.2;
+            }
+
+            onMouseDown(e) {
+                this.isDragging = true;
+                this.autoRotate = false;
+                this.previousMousePosition = {
+                    x: e.clientX,
+                    y: e.clientY
+                };
+            }
+
+            onMouseMove(e) {
+                if (!this.isDragging) return;
+
+                const deltaX = e.clientX - this.previousMousePosition.x;
+                const deltaY = e.clientY - this.previousMousePosition.y;
+
+                this.weaponGroup.rotation.y += deltaX * 0.01;
+                this.weaponGroup.rotation.x += deltaY * 0.01;
+
+                this.previousMousePosition = {
+                    x: e.clientX,
+                    y: e.clientY
+                };
+            }
+
+            onMouseUp() {
+                this.isDragging = false;
+                setTimeout(() => {
+                    if (!this.isDragging) {
+                        this.autoRotate = true;
+                    }
+                }, 2000);
+            }
+
+            onTouchStart(e) {
+                if (e.touches.length === 1) {
+                    this.isDragging = true;
+                    this.autoRotate = false;
+                    this.previousMousePosition = {
+                        x: e.touches[0].clientX,
+                        y: e.touches[0].clientY
+                    };
+                }
+            }
+
+            onTouchMove(e) {
+                if (!this.isDragging || e.touches.length !== 1) return;
+
+                const deltaX = e.touches[0].clientX - this.previousMousePosition.x;
+                const deltaY = e.touches[0].clientY - this.previousMousePosition.y;
+
+                this.weaponGroup.rotation.y += deltaX * 0.01;
+                this.weaponGroup.rotation.x += deltaY * 0.01;
+
+                this.previousMousePosition = {
+                    x: e.touches[0].clientX,
+                    y: e.touches[0].clientY
+                };
+            }
+
+            onWheel(e) {
+                e.preventDefault();
+                this.camera.position.z += e.deltaY * 0.001;
+                this.camera.position.z = Math.max(1, Math.min(4, this.camera.position.z));
+            }
+
+            animate() {
+                requestAnimationFrame(() => this.animate());
+
+                if (this.autoRotate) {
+                    this.weaponGroup.rotation.y += 0.005;
+                }
+
+                this.renderer.render(this.scene, this.camera);
+            }
+        }
+
+        // Initialize weapon viewers
+        function initWeapons() {
+            const grid = document.getElementById('weaponsGrid');
+
+            weapons.forEach((weapon, index) => {
+                const card = document.createElement('div');
+                card.className = 'weapon-card';
+                
+                const badge = document.createElement('div');
+                badge.className = 'badge';
+                badge.textContent = weapon.type;
+                card.appendChild(badge);
+
+                const canvas = document.createElement('canvas');
+                canvas.className = 'weapon-canvas';
+                card.appendChild(canvas);
+
+                const info = document.createElement('div');
+                info.className = 'weapon-info';
+                info.innerHTML = `
+                    <div class="weapon-name">${weapon.name}</div>
+                    <div class="weapon-stats">
+                        <div class="stat">
+                            <div class="stat-label">Damage</div>
+                            <div class="stat-value">${weapon.damage}</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-label">Fire Rate</div>
+                            <div class="stat-value">${weapon.fireRate}</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-label">Ammo</div>
+                            <div class="stat-value">${weapon.ammo}</div>
+                        </div>
+                        <div class="stat">
+                            <div class="stat-label">Type</div>
+                            <div class="stat-value">${weapon.type}</div>
+                        </div>
+                    </div>
+                    <div class="weapon-description">${weapon.description}</div>
+                `;
+                card.appendChild(info);
+
+                grid.appendChild(card);
+
+                // Initialize 3D viewer after card is added to DOM
+                setTimeout(() => {
+                    new WeaponViewer(canvas, index);
+                }, 100 * index);
+            });
+
+            // Hide loading screen
+            setTimeout(() => {
+                document.getElementById('loading').classList.add('hidden');
+            }, 1000);
+        }
+
+        // Start when page loads
+        window.addEventListener('load', initWeapons);
+    </script>
+</body>
+</html>
